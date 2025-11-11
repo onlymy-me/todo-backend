@@ -12,7 +12,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "https://todo-frontend-jp0bxq05x-onlymy-mes-projects.vercel.app"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "https://todo-frontend-henna-mu.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
