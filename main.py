@@ -29,6 +29,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 class TodoCreate(BaseModel):
     title: str
     completed: bool = False
+    owner_id: int
 
 class TodoUpdate(BaseModel):
     title: str | None = None
@@ -116,11 +117,11 @@ def me(current_user: User = Depends(get_current_user)):
 # === Protected: Todos (CRUD) ===
 @app.get("/todos")
 def get_todos(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return db.query(Todo).filter(Todo.id == current_user.id).all()
+    return db.query(Todo).filter(Todo.owner_id == current_user.id).all()
 
 @app.post("/todos")
 def create_todo(todo: TodoCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    db_todo = Todo(**todo.dict(), id=current_user.id)
+    db_todo = Todo(**todo.dict(), owner_id=current_user.id)
     db.add(db_todo)
     db.commit()
     db.refresh(db_todo)
@@ -128,7 +129,7 @@ def create_todo(todo: TodoCreate, current_user: User = Depends(get_current_user)
 
 @app.put("/todos/{todo_id}")
 def update_todo(todo_id: int, todo: TodoUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    db_todo = db.query(Todo).filter(Todo.id == todo_id, Todo.id == current_user.id).first()
+    db_todo = db.query(Todo).filter(Todo.id == todo_id, Todo.owner_id == current_user.id).first()
     if not db_todo:
         raise HTTPException(status_code=404, detail="Todo not found")
     if todo.title is not None:
@@ -141,7 +142,7 @@ def update_todo(todo_id: int, todo: TodoUpdate, current_user: User = Depends(get
 
 @app.delete("/todos/{todo_id}")
 def delete_todo(todo_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    db_todo = db.query(Todo).filter(Todo.id == todo_id, Todo.id == current_user.id).first()
+    db_todo = db.query(Todo).filter(Todo.id == todo_id, Todo.owner_id == current_user.id).first()
     if not db_todo:
         raise HTTPException(status_code=404, detail="Todo not found")
     db.delete(db_todo)

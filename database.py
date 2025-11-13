@@ -19,5 +19,6 @@ class Todo(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, index=True)
     completed = Column(Boolean, default=False)
+    owner_id = Column(Integer)
 
 Base.metadata.create_all(bind=engine)
