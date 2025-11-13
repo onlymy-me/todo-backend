@@ -29,7 +29,6 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 class TodoCreate(BaseModel):
     title: str
     completed: bool = False
-    owner_id: int
 
 class TodoUpdate(BaseModel):
     title: str | None = None
